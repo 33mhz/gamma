@@ -57,7 +57,6 @@ import io.pnut.gamma.presentation.util.embed.EmbedManager
 import io.pnut.gamma.presentation.util.DateUtil
 import io.pnut.gamma.presentation.util.EntityOnTouchListener
 import io.pnut.gamma.presentation.util.navigateTo
-import io.pnut.gamma.presentation.util.SmoothScroller
 import io.pnut.gamma.presentation.util.Util
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -467,19 +466,14 @@ open class ChannelMessagesFragment : BaseListFragment<Message, MessageViewHolder
         }
         binding.toolbar.setTitle(title)
         binding.toolbar.setOnClickListener {
-            val ctx = context ?: return@setOnClickListener
-            androidx.appcompat.app.AlertDialog.Builder(ctx)
-                .setMessage(title)
-                .setPositiveButton(android.R.string.ok, null)
-                .show()
-            getRecyclerView(requireView()).layoutManager?.startSmoothScroll(SmoothScroller(ctx))
+            scrollToTop()
         }
 
         binding.toolbar.inflateMenu(R.menu.channel_messages_menu)
         binding.toolbar.setOnMenuItemClickListener {
             when (it.itemId) {
                 R.id.channelInfo -> {
-                    val dialog = ChannelInfoDialogFragment.newInstance(channelId, isPm)
+                    val dialog = ChannelInfoDialogFragment.newInstance(channelId, isPm, title)
                     dialog.show(childFragmentManager, "ChannelInfo")
                     true
                 }

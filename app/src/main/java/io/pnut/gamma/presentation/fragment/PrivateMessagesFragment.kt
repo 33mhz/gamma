@@ -10,7 +10,6 @@ import io.pnut.gamma.R
 import io.pnut.gamma.databinding.ListWithToolbarBinding
 import io.pnut.gamma.domain.model.ChannelType
 import io.pnut.gamma.presentation.util.FragmentHelper
-import io.pnut.gamma.presentation.util.SmoothScroller
 import io.pnut.gamma.presentation.util.Util
 
 @AndroidEntryPoint
@@ -32,8 +31,7 @@ class PrivateMessagesFragment : ChannelListFragment(), Util.DrawerContentFragmen
     private fun setupToolbar(toolbar: Toolbar) {
         toolbar.setNavigationOnClickListener { FragmentHelper.backFragment(parentFragmentManager) }
         toolbar.setOnClickListener {
-            val ctx = context ?: return@setOnClickListener
-            getRecyclerView(requireView()).layoutManager?.startSmoothScroll(SmoothScroller(ctx))
+            scrollToTop()
         }
         toolbar.setTitle(R.string.private_messages)
     }

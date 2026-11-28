@@ -16,6 +16,7 @@ import io.pnut.gamma.domain.entity.Channel
 import io.pnut.gamma.domain.entity.raw.ChatSettings
 import io.pnut.gamma.domain.model.io.SubscribeChannelInputData
 import io.pnut.gamma.domain.model.io.MuteChannelInputData
+import io.pnut.gamma.domain.repository.IAccountRepository
 import io.pnut.gamma.domain.usecases.GetChannelUseCase
 import io.pnut.gamma.domain.usecases.SubscribeChannelUseCase
 import io.pnut.gamma.domain.usecases.MuteChannelUseCase
@@ -37,6 +38,9 @@ class ChannelInfoDialogFragment : BottomSheetDialogFragment() {
     @Inject
     lateinit var muteChannelUseCase: MuteChannelUseCase
 
+    @Inject
+    lateinit var accountRepository: IAccountRepository
+
     private var _binding: FragmentChannelInfoBinding? = null
     private val binding get() = _binding!!
 
@@ -44,6 +48,7 @@ class ChannelInfoDialogFragment : BottomSheetDialogFragment() {
 
     private val channelId by lazy { arguments?.getString(BUNDLE_KEY_CHANNEL_ID) ?: "" }
     private val isPm by lazy { arguments?.getBoolean(BUNDLE_KEY_IS_PM) ?: false }
+    private val roomTitle by lazy { arguments?.getString(BUNDLE_KEY_ROOM_TITLE) }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentChannelInfoBinding.inflate(inflater, container, false)
@@ -52,6 +57,16 @@ class ChannelInfoDialogFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val roomNumber = getString(R.string.room, channelId)
+        val initialTitle = roomTitle
+        if (!initialTitle.isNullOrBlank() && initialTitle != roomNumber) {
+            binding.titleTextView.text = initialTitle
+            binding.roomNumberTextView.text = roomNumber
+            binding.roomNumberTextView.isVisible = true
+        } else {
+            binding.titleTextView.text = roomNumber
+            binding.roomNumberTextView.isVisible = false
+        }
         fetchChannelInfo()
     }
 
@@ -66,9 +81,34 @@ class ChannelInfoDialogFragment : BottomSheetDialogFragment() {
         }
     }
 
+    private fun getChannelTitle(channel: Channel): String {
+        val chatSettings = ChatSettings.getChatSettings(channel.raw)
+        val name = chatSettings?.name
+        if (!name.isNullOrBlank()) return name
+
+        val myId = accountRepository.getStoredIds().firstOrNull()
+        val users = channel.acl.write.users?.filter { it.id != myId }
+        if (!users.isNullOrEmpty()) {
+            return '@' + users.joinToString(", @") { it.username }
+        }
+
+        return channel.user?.username ?: ""
+    }
+
     private fun updateUi(channel: Channel) {
         val chatSettings = ChatSettings.getChatSettings(channel.raw)
-        binding.titleTextView.text = getString(R.string.room, channel.id)
+        val roomNumber = getString(R.string.room, channel.id)
+        val channelTitle = getChannelTitle(channel)
+        val titleToShow = channelTitle.ifBlank { roomTitle }
+
+        if (!titleToShow.isNullOrBlank() && titleToShow != roomNumber) {
+            binding.titleTextView.text = titleToShow
+            binding.roomNumberTextView.text = roomNumber
+            binding.roomNumberTextView.isVisible = true
+        } else {
+            binding.titleTextView.text = roomNumber
+            binding.roomNumberTextView.isVisible = false
+        }
 
         val description = chatSettings?.description?.text
         binding.descriptionTextView.text = description
@@ -171,11 +211,13 @@ class ChannelInfoDialogFragment : BottomSheetDialogFragment() {
     companion object {
         private const val BUNDLE_KEY_CHANNEL_ID = "channel_id"
         private const val BUNDLE_KEY_IS_PM = "is_pm"
+        private const val BUNDLE_KEY_ROOM_TITLE = "room_title"
 
-        fun newInstance(channelId: String, isPm: Boolean) = ChannelInfoDialogFragment().apply {
+        fun newInstance(channelId: String, isPm: Boolean, roomTitle: String? = null) = ChannelInfoDialogFragment().apply {
             arguments = Bundle().apply {
                 putString(BUNDLE_KEY_CHANNEL_ID, channelId)
                 putBoolean(BUNDLE_KEY_IS_PM, isPm)
+                putString(BUNDLE_KEY_ROOM_TITLE, roomTitle)
             }
         }
     }

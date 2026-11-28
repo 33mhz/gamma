@@ -8,7 +8,6 @@ import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import io.pnut.gamma.domain.model.StreamType
 import io.pnut.gamma.presentation.util.FragmentHelper
-import io.pnut.gamma.presentation.util.SmoothScroller
 import io.pnut.gamma.presentation.util.Util
 import io.pnut.gamma.R
 import io.pnut.gamma.databinding.ListWithToolbarBinding
@@ -28,8 +27,7 @@ abstract class ExploreFragment : PostItemFragment() {
     private fun setupToolbar(toolbar: Toolbar) {
         toolbar.setNavigationOnClickListener { FragmentHelper.backFragment(parentFragmentManager) }
         toolbar.setOnClickListener {
-            val ctx = context ?: return@setOnClickListener
-            getRecyclerView(requireView()).layoutManager?.startSmoothScroll(SmoothScroller(ctx))
+            scrollToTop()
         }
         setTitleToToolbar(toolbar)
         // Hide toolbar if it's in ExplorePostsFragment (parent is a Fragment)

@@ -10,6 +10,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import io.pnut.gamma.domain.entity.PnutResponse
@@ -116,7 +117,16 @@ abstract class BaseListFragment<T : UniquePageable, V : RecyclerView.ViewHolder>
 
     override fun scrollToTop() {
         val recyclerView = getRecyclerView(view ?: return)
-        context?.let { recyclerView.layoutManager?.startSmoothScroll(SmoothScroller(it)) }
+        val layoutManager = recyclerView.layoutManager as? LinearLayoutManager
+        if (layoutManager != null) {
+            val firstVisible = layoutManager.findFirstVisibleItemPosition()
+            if (firstVisible > 10) {
+                recyclerView.scrollToPosition(10)
+            }
+            context?.let { layoutManager.startSmoothScroll(SmoothScroller(it)) }
+        } else {
+            recyclerView.smoothScrollToPosition(0)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
