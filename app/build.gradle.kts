@@ -141,7 +141,7 @@ val kotlinVersion = extra["kotlinVersion"] as String
 dependencies {
   implementation(fileTree(mapOf("dir" to "libs", "include" to arrayOf("*.jar"))))
 
-  val lifecycleVersion = "2.11.0"
+  val lifecycleVersion = "2.11.1"
   implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycleVersion")
   implementation("androidx.lifecycle:lifecycle-livedata-ktx:$lifecycleVersion")
   implementation("androidx.lifecycle:lifecycle-runtime-ktx:$lifecycleVersion")
@@ -151,7 +151,7 @@ dependencies {
   implementation("androidx.constraintlayout:constraintlayout:2.2.2")
   implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.2.0")
 
-  implementation("com.google.android.material:material:1.12.0")
+  implementation("com.google.android.material:material:1.14.0")
   implementation("androidx.appcompat:appcompat:1.8.0")
   implementation("androidx.recyclerview:recyclerview:1.4.0")
   implementation("com.squareup.retrofit2:retrofit:3.0.0")
@@ -165,7 +165,7 @@ dependencies {
   implementation("com.squareup.moshi:moshi-adapters:$moshiVersion")
   ksp("com.squareup.moshi:moshi-kotlin-codegen:$moshiVersion")
 
-  implementation("com.github.bumptech.glide:glide:5.0.9")
+  implementation("com.github.bumptech.glide:glide:5.0.10")
 
   val coroutinesVersion = "1.11.0"
   implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:$coroutinesVersion")
@@ -196,10 +196,10 @@ dependencies {
 
   testImplementation("junit:junit:4.13.2")
   testImplementation("com.google.truth:truth:1.4.5")
-  testImplementation("org.mockito:mockito-core:5.24.0")
+  testImplementation("org.mockito:mockito-core:5.25.0")
   testImplementation("org.mockito.kotlin:mockito-kotlin:6.4.0")
-  androidTestImplementation("org.mockito:mockito-android:5.24.0")
-  testImplementation("org.robolectric:robolectric:4.17")
+  androidTestImplementation("org.mockito:mockito-android:5.25.0")
+  testImplementation("org.robolectric:robolectric:4.18.1")
   val espressoVersion = "3.7.0"
   androidTestImplementation("androidx.test.espresso:espresso-core:$espressoVersion")
   androidTestImplementation("androidx.test.espresso:espresso-intents:$espressoVersion")
