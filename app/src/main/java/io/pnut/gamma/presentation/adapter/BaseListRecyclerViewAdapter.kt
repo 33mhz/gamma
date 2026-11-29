@@ -299,7 +299,8 @@ class BaseListRecyclerViewAdapter<T : UniquePageable, V : RecyclerView.ViewHolde
 
     fun updateItems(
         requestPager: PageableItemWrapper<T>?,
-        response: PnutResponse<List<T>>
+        response: PnutResponse<List<T>>,
+        commitCallback: Runnable? = null
     ) {
         var insertIndex = removeSegmentIfNeed(requestPager)
         val items = response.data
@@ -323,7 +324,7 @@ class BaseListRecyclerViewAdapter<T : UniquePageable, V : RecyclerView.ViewHolde
 
         options.itemList.addAll(insertIndex, pageableItemWrapperItems)
         addSegmentIfNeed(insertIndex + pageableItemWrapperItems.size, requestPager, response)
-        submitList(ArrayList(options.itemList))
+        submitList(ArrayList(options.itemList), commitCallback)
     }
 
     class SegmentViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {

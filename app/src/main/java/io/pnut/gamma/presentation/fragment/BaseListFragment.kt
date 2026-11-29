@@ -13,6 +13,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.android.material.appbar.AppBarLayout
 import io.pnut.gamma.domain.entity.PnutResponse
 import io.pnut.gamma.domain.entity.UniquePageable
 import io.pnut.gamma.domain.model.PageableItemWrapper
@@ -57,6 +58,8 @@ abstract class BaseListFragment<T : UniquePageable, V : RecyclerView.ViewHolder>
         }
     }
 
+    private var isPullToRefresh = false
+
     private fun initialized() {
         viewModel.initialized = true
         adapter.submitList(ArrayList(viewModel.items))
@@ -65,6 +68,7 @@ abstract class BaseListFragment<T : UniquePageable, V : RecyclerView.ViewHolder>
     }
 
     private fun failure(t: Throwable) {
+        isPullToRefresh = false
         viewModel.loading.value = false
         ErrorIntent.broadcast(context ?: return, t)
         adapter.showRetryMessage()
@@ -86,10 +90,18 @@ abstract class BaseListFragment<T : UniquePageable, V : RecyclerView.ViewHolder>
         requestPager: PageableItemWrapper<T>?
     ) {
         LogUtil.d("receiveNewItems ${response.data.size}")
-        adapter.updateItems(requestPager, response)
-        viewModel.loading.value = false
-        viewModel.storeItems()
-        onReceiveNewItemsAfter()
+        val wasPullToRefresh = isPullToRefresh
+        isPullToRefresh = false
+        adapter.updateItems(requestPager, response) {
+            viewModel.loading.value = false
+            viewModel.storeItems()
+            onReceiveNewItemsAfter()
+            if (wasPullToRefresh) {
+                view?.post {
+                    scrollToTop()
+                }
+            }
+        }
     }
 
     override fun onStart() {
@@ -115,8 +127,26 @@ abstract class BaseListFragment<T : UniquePageable, V : RecyclerView.ViewHolder>
 
     abstract val viewModel: BaseListViewModel<T>
 
+    private fun findAppBarLayout(view: View?): AppBarLayout? {
+        var v: View? = view
+        while (v != null) {
+            if (v is AppBarLayout) return v
+            if (v is ViewGroup) {
+                for (i in 0 until v.childCount) {
+                    val child = v.getChildAt(i)
+                    if (child is AppBarLayout) return child
+                }
+            }
+            val parent = v.parent
+            v = parent as? View
+        }
+        return null
+    }
+
     override fun scrollToTop() {
-        val recyclerView = getRecyclerView(view ?: return)
+        val currentView = view ?: return
+        findAppBarLayout(currentView)?.setExpanded(true, true)
+        val recyclerView = getRecyclerView(currentView)
         val layoutManager = recyclerView.layoutManager as? LinearLayoutManager
         if (layoutManager != null) {
             val firstVisible = layoutManager.findFirstVisibleItemPosition()
@@ -194,6 +224,7 @@ abstract class BaseListFragment<T : UniquePageable, V : RecyclerView.ViewHolder>
     }
 
     override fun onRefresh() {
+        isPullToRefresh = true
         viewModel.loadNewItems()
     }
 

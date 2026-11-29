@@ -72,6 +72,9 @@ class ProfileFragment : BaseFragment() {
     }
     private val fetchingUserObserve = Observer<Boolean> {
         binding.swipeRefreshLayout.isRefreshing = it
+        if (!it) {
+            binding.appBar.setExpanded(true, true)
+        }
     }
 
     @Inject
