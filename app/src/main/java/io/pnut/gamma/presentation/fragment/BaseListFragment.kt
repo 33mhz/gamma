@@ -59,6 +59,8 @@ abstract class BaseListFragment<T : UniquePageable, V : RecyclerView.ViewHolder>
     }
 
     private var isPullToRefresh = false
+    private var oldTopItemKey: String? = null
+    protected var dividerItemDecoration: DividerIgnoreLastItem? = null
 
     private fun initialized() {
         viewModel.initialized = true
@@ -69,6 +71,7 @@ abstract class BaseListFragment<T : UniquePageable, V : RecyclerView.ViewHolder>
 
     private fun failure(t: Throwable) {
         isPullToRefresh = false
+        oldTopItemKey = null
         viewModel.loading.value = false
         ErrorIntent.broadcast(context ?: return, t)
         adapter.showRetryMessage()
@@ -91,8 +94,16 @@ abstract class BaseListFragment<T : UniquePageable, V : RecyclerView.ViewHolder>
     ) {
         LogUtil.d("receiveNewItems ${response.data.size}")
         val wasPullToRefresh = isPullToRefresh
+        val prevTopKey = oldTopItemKey
         isPullToRefresh = false
+        oldTopItemKey = null
         adapter.updateItems(requestPager, response) {
+            if (wasPullToRefresh && prevTopKey != null) {
+                val newIndex = viewModel.items.indexOfFirst { it.uniqueKey == prevTopKey }
+                if (newIndex > 0) {
+                    dividerItemDecoration?.markerItemKey = prevTopKey
+                }
+            }
             viewModel.loading.value = false
             viewModel.storeItems()
             onReceiveNewItemsAfter()
@@ -210,11 +221,12 @@ abstract class BaseListFragment<T : UniquePageable, V : RecyclerView.ViewHolder>
 
     private fun setupRecyclerView(recyclerView: RecyclerView) {
         recyclerView.adapter = adapter
-        val dividerItemDecoration =
+        val decoration =
             DividerIgnoreLastItem(context, DividerIgnoreLastItem.VERTICAL, reverse)
         val divider = AppCompatResources.getDrawable(requireContext(), dividerDrawable)!!
-        dividerItemDecoration.setDrawable(divider)
-        recyclerView.addItemDecoration(dividerItemDecoration)
+        decoration.setDrawable(divider)
+        dividerItemDecoration = decoration
+        recyclerView.addItemDecoration(decoration)
         recyclerView.addOnScrollListener(infiniteScrollListener)
     }
 
@@ -225,6 +237,7 @@ abstract class BaseListFragment<T : UniquePageable, V : RecyclerView.ViewHolder>
 
     override fun onRefresh() {
         isPullToRefresh = true
+        oldTopItemKey = viewModel.items.firstOrNull { it is PageableItemWrapper.Item }?.uniqueKey
         viewModel.loadNewItems()
     }
 

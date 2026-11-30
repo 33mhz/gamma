@@ -51,6 +51,11 @@ class BaseListRecyclerViewAdapter<T : UniquePageable, V : RecyclerView.ViewHolde
 
     var recyclerView: RecyclerView? = null
 
+    fun getItemWrapper(position: Int): PageableItemWrapper<T>? {
+        if (position !in 0 until itemCount) return null
+        return getItem(position)
+    }
+
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
         super.onDetachedFromRecyclerView(recyclerView)
         this.recyclerView = null
