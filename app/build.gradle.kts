@@ -74,7 +74,7 @@ android {
     minSdk = 30
     targetSdk = 37
     versionCode = currentVersionCode
-    versionName = "1.3.1"
+    versionName = "1.3.2"
     buildConfigField("String", "LAST_UPDATE_DATE", "\"$lastUpdateDate\"")
     testInstrumentationRunner = "io.pnut.gamma.HiltTestRunner"
   }
@@ -178,10 +178,11 @@ dependencies {
 
   implementation("com.squareup.okhttp3:logging-interceptor:5.5.1")
 
-  val daggerVersion = "2.60.1"
+  val daggerVersion = "2.61"
   implementation("com.google.dagger:dagger:$daggerVersion")
   implementation("com.google.dagger:hilt-android:$daggerVersion")
   ksp("com.google.dagger:hilt-android-compiler:$daggerVersion")
+  ksp("org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0")
   androidTestImplementation("com.google.dagger:hilt-android-testing:$daggerVersion")
 
   implementation("com.github.CanHub:Android-Image-Cropper:4.5.0")
