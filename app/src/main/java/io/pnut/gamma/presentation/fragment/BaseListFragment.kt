@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.appbar.AppBarLayout
+import kotlin.math.roundToInt
 import io.pnut.gamma.domain.entity.PnutResponse
 import io.pnut.gamma.domain.entity.UniquePageable
 import io.pnut.gamma.domain.model.PageableItemWrapper
@@ -98,10 +99,12 @@ abstract class BaseListFragment<T : UniquePageable, V : RecyclerView.ViewHolder>
         isPullToRefresh = false
         oldTopItemKey = null
         adapter.updateItems(requestPager, response) {
+            var markerPos = -1
             if (wasPullToRefresh && prevTopKey != null) {
                 val newIndex = viewModel.items.indexOfFirst { it.uniqueKey == prevTopKey }
                 if (newIndex > 0) {
                     dividerItemDecoration?.markerItemKey = prevTopKey
+                    markerPos = newIndex
                 }
             }
             viewModel.loading.value = false
@@ -109,7 +112,11 @@ abstract class BaseListFragment<T : UniquePageable, V : RecyclerView.ViewHolder>
             onReceiveNewItemsAfter()
             if (wasPullToRefresh) {
                 view?.post {
-                    scrollToTop()
+                    if (markerPos > 0) {
+                        scrollToMarker(markerPos)
+                    } else {
+                        scrollToTop()
+                    }
                 }
             }
         }
@@ -152,6 +159,14 @@ abstract class BaseListFragment<T : UniquePageable, V : RecyclerView.ViewHolder>
             v = parent as? View
         }
         return null
+    }
+
+    protected open fun scrollToMarker(markerPosition: Int) {
+        val currentView = view ?: return
+        val recyclerView = getRecyclerView(currentView)
+        val density = resources.displayMetrics.density
+        val scrollAmount = (110 * density).roundToInt()
+        recyclerView.smoothScrollBy(0, -scrollAmount)
     }
 
     override fun scrollToTop() {

@@ -19,7 +19,7 @@ import kotlin.math.roundToInt
 class DividerIgnoreLastItem(context: Context?, orientation: Int, private val reverse: Boolean = false) :
     DividerItemDecoration(context, orientation) {
     companion object {
-        const val HORIZONTAL = LinearLayout.HORIZONTAL
+//        const val HORIZONTAL = LinearLayout.HORIZONTAL
         const val VERTICAL = LinearLayout.VERTICAL
     }
 
@@ -32,10 +32,8 @@ class DividerIgnoreLastItem(context: Context?, orientation: Int, private val rev
     private val markerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
-    private var markerHeightPx: Int = 0
-    private var markerMarginTopPx: Int = 0
-    private var markerMarginBottomPx: Int = 0
-    private var markerInsetPx: Int = 0
+    private var lineThicknessPx: Int = 0
+    private var insetLeftPx: Int = 0
 
     init {
         context?.let { ctx ->
@@ -47,25 +45,21 @@ class DividerIgnoreLastItem(context: Context?, orientation: Int, private val rev
             }
             markerPaint.color = color
             val density = ctx.resources.displayMetrics.density
-            markerHeightPx = (3 * density).roundToInt()
-            markerMarginTopPx = (8 * density).roundToInt()
-            markerMarginBottomPx = (8 * density).roundToInt()
-            markerInsetPx = (16 * density).roundToInt()
+            lineThicknessPx = (2.5f * density).roundToInt()
+            insetLeftPx = ctx.resources.getDimensionPixelSize(R.dimen.margin_inset_divider)
         }
     }
-
-    private val totalMarkerSpace: Int
-        get() = markerMarginTopPx + markerHeightPx + markerMarginBottomPx
 
     override fun setDrawable(drawable: Drawable) {
         mDivider = drawable
     }
 
-    private fun isMarkerItem(parent: RecyclerView, pos: Int): Boolean {
+    private fun isBoundaryItem(parent: RecyclerView, pos: Int): Boolean {
         val key = markerItemKey ?: return false
         if (pos < 0) return false
         val adapter = parent.adapter as? BaseListRecyclerViewAdapter<*, *> ?: return false
-        return adapter.getItemWrapper(pos)?.uniqueKey == key
+        val nextPos = pos + 1
+        return nextPos < adapter.itemCount && adapter.getItemWrapper(nextPos)?.uniqueKey == key
     }
 
     override fun onDraw(c: Canvas, parent: RecyclerView, state: RecyclerView.State) {
@@ -100,23 +94,26 @@ class DividerIgnoreLastItem(context: Context?, orientation: Int, private val rev
                 val child = parent.getChildAt(i)
                 val pos = parent.getChildAdapterPosition(child)
 
-                if (pos != RecyclerView.NO_POSITION && isMarkerItem(parent, pos)) {
-                    val childTop = child.top + child.translationY.roundToInt()
-                    val lineTop = (childTop - markerMarginBottomPx - markerHeightPx).toFloat()
-                    val lineBottom = lineTop + markerHeightPx
-                    val lineLeft = (left + markerInsetPx).toFloat()
-                    val lineRight = (right - markerInsetPx).toFloat()
-                    val cornerRadius = markerHeightPx / 2f
-                    canvas.drawRoundRect(lineLeft, lineTop, lineRight, lineBottom, cornerRadius, cornerRadius, markerPaint)
-                }
-
-                // ignore last item
                 if (isLastItem(parent, i)) continue
+
                 parent.getDecoratedBoundsWithMargins(child, mBounds)
                 val bottom = mBounds.bottom + child.translationY.roundToInt()
-                val top = bottom - mDivider!!.intrinsicHeight
-                mDivider!!.setBounds(left, top, right, bottom)
-                mDivider!!.draw(this)
+
+                if (pos != RecyclerView.NO_POSITION && isBoundaryItem(parent, pos)) {
+                    val lineTop = bottom - lineThicknessPx
+                    val lineLeft = left + insetLeftPx
+                    canvas.drawRect(
+                        lineLeft.toFloat(),
+                        lineTop.toFloat(),
+                        right.toFloat(),
+                        bottom.toFloat(),
+                        markerPaint
+                    )
+                } else {
+                    val top = bottom - mDivider!!.intrinsicHeight
+                    mDivider!!.setBounds(left, top, right, bottom)
+                    mDivider!!.draw(this)
+                }
             }
         }
     }
@@ -165,12 +162,8 @@ class DividerIgnoreLastItem(context: Context?, orientation: Int, private val rev
             outRect.set(0, 0, 0, 0)
             return
         }
-        val pos = parent.getChildAdapterPosition(view)
-        val isMarker = isMarkerItem(parent, pos)
-        val topOffset = if (isMarker) totalMarkerSpace else 0
-
         if (mOrientation == VERTICAL) {
-            outRect.set(0, topOffset, 0, mDivider!!.intrinsicHeight)
+            outRect.set(0, 0, 0, mDivider!!.intrinsicHeight)
         } else {
             outRect.set(0, 0, mDivider!!.intrinsicWidth, 0)
         }
