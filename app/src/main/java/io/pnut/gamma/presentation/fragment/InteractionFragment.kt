@@ -199,18 +199,19 @@ class InteractionFragment :
         BaseListViewModel<Interaction>() {
         override fun storeItems() {
             viewModelScope.launch {
-                runCatching {
+                try {
                     cacheInteractionUseCase.run(CacheInteractionInputData(items))
+                } catch (_: Exception) {
                 }
             }
         }
 
         override fun loadCache() {
             viewModelScope.launch {
-                runCatching {
-                    getCachedInteractionListUseCase.run(Unit)
-                }.onSuccess {
+                try {
+                    val it = getCachedInteractionListUseCase.run(Unit)
                     items.addAll(it.interactions.data)
+                } catch (_: Exception) {
                 }
                 super.loadCache()
             }

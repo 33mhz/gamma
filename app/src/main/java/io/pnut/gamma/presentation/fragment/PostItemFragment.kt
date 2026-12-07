@@ -313,12 +313,12 @@ abstract class PostItemFragment : BaseListFragment<Post, PostItemFragment.PostVi
     }
 
     override lateinit var viewModel: PostItemViewModel
-    private val slideToLeftIn by lazy {
-        TransitionInflater.from(context).inflateTransition(R.transition.slide_to_left_in)
-    }
-    private val slideToLeftOut by lazy {
-        TransitionInflater.from(context).inflateTransition(R.transition.slide_to_left_out)
-    }
+//    private val slideToLeftIn by lazy {
+//        TransitionInflater.from(context).inflateTransition(R.transition.slide_to_left_in)
+//    }
+//    private val slideToLeftOut by lazy {
+//        TransitionInflater.from(context).inflateTransition(R.transition.slide_to_left_out)
+//    }
 
     @Inject
     lateinit var getPostUseCase: GetPostUseCase
@@ -1062,14 +1062,13 @@ abstract class PostItemFragment : BaseListFragment<Post, PostItemFragment.PostVi
 
             if (filteredIdsToReload.isEmpty()) return
 
-            runCatching {
-                getPostUseCase.run(
+            try {
+                val reloadedResponse = getPostUseCase.run(
                     GetPostInputData(
                         StreamType.Posts(filteredIdsToReload),
                         GetPostsParam()
                     )
                 ).res
-            }.onSuccess { reloadedResponse ->
                 reloadedResponse.data.forEach { reloadedPost ->
                     val index =
                         items.indexOfFirst { it is PageableItemWrapper.Item && it.item.id == reloadedPost.id }
@@ -1081,6 +1080,7 @@ abstract class PostItemFragment : BaseListFragment<Post, PostItemFragment.PostVi
                         }
                     }
                 }
+            } catch (_: Exception) {
             }
         }
 
@@ -1090,10 +1090,10 @@ abstract class PostItemFragment : BaseListFragment<Post, PostItemFragment.PostVi
                 return
             }
             viewModelScope.launch {
-                runCatching {
-                    getCachedPostUseCase.run(GetCachedPostListInputData(streamType))
-                }.onSuccess {
+                try {
+                    val it = getCachedPostUseCase.run(GetCachedPostListInputData(streamType))
                     items.addAll(it.posts.data)
+                } catch (_: Exception) {
                 }
                 if (streamType is StreamType.Thread) {
                     loadItems(null)
@@ -1107,8 +1107,9 @@ abstract class PostItemFragment : BaseListFragment<Post, PostItemFragment.PostVi
                 return
             }
             viewModelScope.launch {
-                runCatching {
+                try {
                     cachePostUseCase.run((CachePostInputData(items, streamType)))
+                } catch (_: Exception) {
                 }
             }
         }
@@ -1116,15 +1117,15 @@ abstract class PostItemFragment : BaseListFragment<Post, PostItemFragment.PostVi
         fun loadPoll(postId: String, pollNotice: PollNotice) {
             LogUtil.d("loadPoll")
             viewModelScope.launch {
-                runCatching {
-                    getPollUseCase.run(
+                try {
+                    val it = getPollUseCase.run(
                         GetPollInputData(
                             pollNotice.id ?: "",
                             pollNotice.pollToken
                         )
                     )
-                }.onSuccess {
                     updatePoll.emit(GetPoll(postId, it.poll))
+                } catch (_: Exception) {
                 }
             }
         }
@@ -1132,10 +1133,10 @@ abstract class PostItemFragment : BaseListFragment<Post, PostItemFragment.PostVi
         fun vote(poll: Poll, chosenPositions: Set<Int>?, postId: String) {
             if (chosenPositions == null) return
             viewModelScope.launch {
-                runCatching {
-                    voteUseCase.run(VoteInputData(poll.id, poll.pollToken, chosenPositions))
-                }.onSuccess {
+                try {
+                    val it = voteUseCase.run(VoteInputData(poll.id, poll.pollToken, chosenPositions))
                     updatePoll.emit(GetPoll(postId, it.poll))
+                } catch (_: Exception) {
                 }
             }
         }

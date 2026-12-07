@@ -75,11 +75,10 @@ class VerifyTokenActivity : BaseActivity() {
             val fragment = uri.fragment ?: return
             val token = fragment.split("=")[1]
             viewModelScope.launch {
-                runCatching {
+                try {
                     verifyTokenUseCase.run(VerifyTokenInputData(token))
-                }.onSuccess {
                     sendEvent(Event.Success)
-                }.onFailure {
+                } catch (it: Exception) {
                     sendEvent(Event.Failure(it))
                 }
             }

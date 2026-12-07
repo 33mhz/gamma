@@ -123,10 +123,10 @@ abstract class UserListFragment : BaseListFragment<User, UserViewHolder>(),
                 return
             }
             viewModelScope.launch {
-                runCatching {
-                    cachedUserListUseCase.run(GetCachedUserListInputData((userListType)))
-                }.onSuccess {
+                try {
+                    val it = cachedUserListUseCase.run(GetCachedUserListInputData((userListType)))
                     items.addAll(it.users.data)
+                } catch (_: Exception) {
                 }
                 super.loadCache()
             }
@@ -137,8 +137,9 @@ abstract class UserListFragment : BaseListFragment<User, UserViewHolder>(),
                 return
             }
             viewModelScope.launch {
-                runCatching {
+                try {
                     cacheUserUseCase.run(CacheUserInputData(items, userListType))
+                } catch (_: Exception) {
                 }
             }
         }
@@ -148,14 +149,13 @@ abstract class UserListFragment : BaseListFragment<User, UserViewHolder>(),
             relationship: Relationship
         ) {
             viewModelScope.launch {
-                runCatching {
-                    updateRelationshipUseCase.run(
+                try {
+                    val it = updateRelationshipUseCase.run(
                         UpdateRelationshipInputData(
                             targetUser.id,
                             relationship
                         )
                     )
-                }.onSuccess {
                     updateUser.postValue(it.res.data)
                     if (relationship == Relationship.Follow || relationship == Relationship.UnFollow ||
                         relationship == Relationship.Block || relationship == Relationship.Mute ||
@@ -163,6 +163,7 @@ abstract class UserListFragment : BaseListFragment<User, UserViewHolder>(),
                     ) {
                         RelationshipReceiver.broadcast(app, targetUser.id, relationship)
                     }
+                } catch (_: Exception) {
                 }
             }
         }
@@ -257,9 +258,9 @@ abstract class UserListFragment : BaseListFragment<User, UserViewHolder>(),
             binding.toolbar.setTitle(R.string.pref_header_suggested_users)
         }
 
-        override fun onResume() {
-            super.onResume()
-        }
+//        override fun onResume() {
+//            super.onResume()
+//        }
 
         override fun onClickItemListener(
             viewHolder: UserViewHolder,

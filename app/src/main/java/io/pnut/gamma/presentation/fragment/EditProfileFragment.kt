@@ -429,9 +429,8 @@ class EditProfileFragment : SimpleBottomSheetMenuFragment.Callback,
 
         init {
             viewModelScope.launch {
-                runCatching {
-                    getProfileUseCase.run(GetProfileInputData("me"))
-                }.onSuccess {
+                try {
+                    val it = getProfileUseCase.run(GetProfileInputData("me"))
                     beforeEditingProfile = it.res.data
                     user.postValue(it.res.data)
                     name.postValue(it.res.data.name)
@@ -439,7 +438,7 @@ class EditProfileFragment : SimpleBottomSheetMenuFragment.Callback,
                     timezone.postValue(it.res.data.timezone)
                     locale.postValue(it.res.data.locale)
                     loading.postValue(false)
-                }.onFailure {
+                } catch (_: Exception) {
                     loading.postValue(false)
                 }
             }

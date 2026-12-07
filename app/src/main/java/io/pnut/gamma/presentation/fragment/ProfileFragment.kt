@@ -483,10 +483,10 @@ class ProfileFragment : BaseFragment() {
             val id = userId ?: user.value?.id ?: return
             fetchingUser.value = true
             viewModelScope.launch {
-                runCatching {
-                    getProfileUseCase.run(GetProfileInputData(id))
-                }.onSuccess {
+                try {
+                    val it = getProfileUseCase.run(GetProfileInputData(id))
                     user.postValue(it.res.data)
+                } catch (_: Exception) {
                 }
                 fetchingUser.postValue(false)
             }
@@ -535,16 +535,15 @@ class ProfileFragment : BaseFragment() {
         private fun unfollow() = updateRelationship(Relationship.UnFollow)
         private fun updateRelationship(relationship: Relationship) {
             viewModelScope.launch {
-                runCatching {
+                try {
                     loading.postValue(true)
-                    val user = user.value ?: return@launch
-                    updateRelationshipUseCase.run(
+                    val currentUser = user.value ?: return@launch
+                    val it = updateRelationshipUseCase.run(
                         UpdateRelationshipInputData(
-                            user.id,
+                            currentUser.id,
                             relationship
                         )
                     )
-                }.onSuccess {
                     val updatedUser = it.res.data
                     user.postValue(updatedUser)
                     if (relationship == Relationship.Follow || relationship == Relationship.UnFollow ||
@@ -553,6 +552,7 @@ class ProfileFragment : BaseFragment() {
                     ) {
                         RelationshipReceiver.broadcast(app, updatedUser.id, relationship)
                     }
+                } catch (_: Exception) {
                 }
                 loading.postValue(false)
             }

@@ -85,13 +85,12 @@ class NewPrivateMessageViewModel @Inject constructor(
         viewModelScope.launch {
             loading.value = true
             status.value = context.getString(R.string.loading_now)
-            runCatching {
-                getExistingPmUseCase.run(GetExistingPmInputData(IDs(idsList)))
-            }.onSuccess { it ->
+            try {
+                val it = getExistingPmUseCase.run(GetExistingPmInputData(IDs(idsList)))
                 loading.value = false
                 val usernames = idsList.map { it.trimStart('@') }
                 event.value = Event.NavigateToChannel(it.res.data.id, idsList.joinToString(", "), usernames)
-            }.onFailure {
+            } catch (it: Exception) {
                 loading.value = false
                 event.value = Event.Error(it)
             }

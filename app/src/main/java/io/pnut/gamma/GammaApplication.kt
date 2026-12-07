@@ -2,7 +2,6 @@ package io.pnut.gamma
 
 import android.app.Activity
 import android.app.Application
-import android.content.Intent
 import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.emoji2.bundled.BundledEmojiCompatConfig
@@ -13,8 +12,6 @@ import dagger.hilt.android.HiltAndroidApp
 import io.pnut.gamma.domain.repository.IAccountRepository
 import io.pnut.gamma.domain.repository.IPnutRepository
 import io.pnut.gamma.domain.repository.IPreferenceRepository
-import io.pnut.gamma.domain.usecases.SetupTokenUseCase
-import io.pnut.gamma.presentation.activity.LoginActivity
 import io.pnut.gamma.presentation.util.ThemeColorUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -52,10 +49,11 @@ open class GammaApplication : Application(), CoroutineScope by MainScope(), Conf
     updateBaseTheme()
     updateTheme()
     preferenceRepository.onRegisterChangePreference(preferenceChangeListener)
-    runCatching {
+    try {
       val config = BundledEmojiCompatConfig(this, Dispatchers.IO.asExecutor())
         .setReplaceAll(true)
       EmojiCompat.init(config)
+    } catch (_: Exception) {
     }
   }
 
@@ -64,19 +62,19 @@ open class GammaApplication : Application(), CoroutineScope by MainScope(), Conf
     AppCompatDelegate.setDefaultNightMode(darkMode.value)
   }
 
-  private fun backToLoginActivity() {
-    val newIntent = Intent(applicationContext, LoginActivity::class.java).apply {
-      addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    startActivity(newIntent)
-  }
+//  private fun backToLoginActivity() {
+//    val newIntent = Intent(applicationContext, LoginActivity::class.java).apply {
+//      addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK)
+//    }
+//    startActivity(newIntent)
+//  }
 
-  private fun setToken(): Boolean {
-    return SetupTokenUseCase(
-      pnutRepository,
-      accountRepository
-    ).run(Unit).existDefaultAccount
-  }
+//  private fun setToken(): Boolean {
+//    return SetupTokenUseCase(
+//      pnutRepository,
+//      accountRepository
+//    ).run(Unit).existDefaultAccount
+//  }
 
   fun updateTheme() {
     ThemeColorUtil.applyTheme(this)

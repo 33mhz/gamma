@@ -2,7 +2,6 @@ package io.pnut.gamma.service
 
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.core.content.IntentCompat
@@ -78,7 +77,7 @@ class PostWorker @AssistedInject constructor(
                 
                 val raw = mutableMapOf<String, MutableList<RawValue>>()
                 postBodyOuter.postBody.raw?.let {
-                    it.forEach { (type, list) ->
+                    it.forEach { [type, list] ->
                         raw.getOrPut(type) { mutableListOf() }.addAll(list)
                     }
                 }
@@ -96,15 +95,14 @@ class PostWorker @AssistedInject constructor(
 
                         res
                     }
-                postBodyOuter.pollPostBody?.let { it ->
+                postBodyOuter.pollPostBody?.let {
                     LogUtil.d("pollPostBody $it")
-                    runCatching {
-                        createPollUseCase.run(CreatePollInputData(it))
-                    }.onFailure {
-                        return sendErrorBroadcast(it)
-                    }.onSuccess {
-                        val pollNotice = PostPoll.createFromPoll(it.poll)
+                    try {
+                        val itRes = createPollUseCase.run(CreatePollInputData(it))
+                        val pollNotice = PostPoll.createFromPoll(itRes.poll)
                         raw.getOrPut(PollNotice.TYPE) { mutableListOf() }.add(pollNotice)
+                    } catch (t: Exception) {
+                        return sendErrorBroadcast(t)
                     }
                 }
 
@@ -215,18 +213,18 @@ class PostWorker @AssistedInject constructor(
 
     companion object {
         private const val ACTION_KEY = "action"
-
-        fun enqueueSendPost(context: Context, postBodyOuter: PostBodyOuter) {
-            val json = MoshiSingleton.moshi.adapter(PostBodyOuter::class.java).toJson(postBodyOuter)
-            val data = Data.Builder()
-                .putString(ACTION_KEY, Actions.SendPost.getActionName())
-                .putString(IntentKey.PostBody.name, json)
-                .build()
-            val request = OneTimeWorkRequestBuilder<PostWorker>()
-                .setInputData(data)
-                .build()
-            WorkManager.getInstance(context).enqueue(request)
-        }
+//
+//        fun enqueueSendPost(context: Context, postBodyOuter: PostBodyOuter) {
+//            val json = MoshiSingleton.moshi.adapter(PostBodyOuter::class.java).toJson(postBodyOuter)
+//            val data = Data.Builder()
+//                .putString(ACTION_KEY, Actions.SendPost.getActionName())
+//                .putString(IntentKey.PostBody.name, json)
+//                .build()
+//            val request = OneTimeWorkRequestBuilder<PostWorker>()
+//                .setInputData(data)
+//                .build()
+//            WorkManager.getInstance(context).enqueue(request)
+//        }
 
         fun enqueueStar(context: Context, postId: String, newState: Boolean, note: String? = null) {
             val data = Data.Builder()
@@ -277,11 +275,11 @@ class PostWorker @AssistedInject constructor(
             WorkManager.getInstance(context).enqueue(request)
         }
 
-        fun getIntentFilter() = IntentFilter().also { intentFilter ->
-            Actions.entries.forEach {
-                intentFilter.addAction(it.getActionName())
-            }
-        }
+//        fun getIntentFilter() = IntentFilter().also { intentFilter ->
+//            Actions.entries.forEach {
+//                intentFilter.addAction(it.getActionName())
+//            }
+//        }
 
         fun getPost(intent: Intent): Post? =
             IntentCompat.getParcelableExtra(intent, ResultIntentKey.Post.name, Post::class.java)

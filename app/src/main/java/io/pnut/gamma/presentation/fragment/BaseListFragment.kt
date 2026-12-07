@@ -297,12 +297,11 @@ abstract class BaseListFragment<T : UniquePageable, V : RecyclerView.ViewHolder>
             loading.value = true
             LogUtil.d("requestPager $requestPager")
             viewModelScope.launch {
-                runCatching {
-                    getItems(requestPager)
-                }.onSuccess {
+                try {
+                    val it = getItems(requestPager)
                     onReceiveNewItems(it)
                     listEvent.postValue(ListEvent.ReceiveNewItems(it, requestPager))
-                }.onFailure {
+                } catch (it: Exception) {
                     LogUtil.e(it.message ?: "no message")
                     loading.postValue(false)
                     listEvent.postValue(ListEvent.Failure(it))

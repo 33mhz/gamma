@@ -21,9 +21,9 @@ class MainActivityViewModel(private val getAuthenticatedUserUseCase: GetAuthenti
 
     private fun getUserInfo() {
         viewModelScope.launch {
-            runCatching {
+            try {
                 getAuthenticatedUserUseCase.run(GetAuthenticatedUserInputData(token))
-            }.onFailure {
+            } catch (it: Exception) {
                 sendEvent(MainActivity.Event.Failed(it))
             }
         }

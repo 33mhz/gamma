@@ -706,9 +706,8 @@ class ComposeMessageFragment : BaseFragment(),
 
         private fun fetchChannel() {
             viewModelScope.launch {
-                runCatching {
-                    getChannelUseCase.run(channelId)
-                }.onSuccess { response ->
+                try {
+                    val response = getChannelUseCase.run(channelId)
                     val fetchedChannel = response.data
                     val initialTextBeforeFetch = text.value
                     val initialTextWithNullChannel = computeInitialText(null)
@@ -716,6 +715,7 @@ class ComposeMessageFragment : BaseFragment(),
                     if (initialTextBeforeFetch == initialTextWithNullChannel) {
                         text.value = computeInitialText(fetchedChannel)
                     }
+                } catch (_: Exception) {
                 }
             }
         }

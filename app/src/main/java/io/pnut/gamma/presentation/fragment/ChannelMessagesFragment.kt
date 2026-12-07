@@ -518,13 +518,13 @@ open class ChannelMessagesFragment : BaseListFragment<Message, MessageViewHolder
 
         fun fetchChannel() {
             viewModelScope.launch {
-                runCatching {
-                    getChannelUseCase.run(channelId)
-                }.onSuccess {
+                try {
+                    val it = getChannelUseCase.run(channelId)
                     currentChannel.value = it.data
                     if (it.data.hasUnread) {
                         markAsReadIfNecessary(it.data.recentMessageId)
                     }
+                } catch (_: Exception) {
                 }
             }
         }
@@ -533,8 +533,9 @@ open class ChannelMessagesFragment : BaseListFragment<Message, MessageViewHolder
             if (hasMarkedAsRead || messageId == null) return
             hasMarkedAsRead = true
             viewModelScope.launch {
-                runCatching {
+                try {
                     updateMarkerUseCase.run(UpdateMarkerInputData(channelId, messageId))
+                } catch (_: Exception) {
                 }
                 ChannelReceiver.broadcastRead(channelId)
             }
