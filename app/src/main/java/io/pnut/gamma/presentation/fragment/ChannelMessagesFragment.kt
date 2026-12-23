@@ -354,9 +354,19 @@ open class ChannelMessagesFragment : BaseListFragment<Message, MessageViewHolder
     private enum class DialogKey { More }
 
     override fun onMenuShow(menu: Menu, tag: String?) {
+        val message = selectedMessage
         if (tag == DialogKey.More.name) {
             menu.findItem(R.id.menuShare)?.isVisible = false
             menu.findItem(R.id.menuReport)?.isVisible = false
+
+            val sourceItem = menu.findItem(R.id.menuSource)
+            val source = message?.source
+            if (source != null && source.name.isNotBlank() && source.url.isNotBlank()) {
+                sourceItem?.title = getString(R.string.created_with, source.name)
+                sourceItem?.isVisible = true
+            } else {
+                sourceItem?.isVisible = false
+            }
         }
     }
 
@@ -377,6 +387,12 @@ open class ChannelMessagesFragment : BaseListFragment<Message, MessageViewHolder
             R.id.menuCopyId -> {
                 AppUtil.copyToClipboard(requireContext(), message.id)
                 Toast.makeText(requireContext(), R.string.copy_id, Toast.LENGTH_SHORT).show()
+            }
+            R.id.menuSource -> {
+                val url = message.source.url
+                if (url.isNotBlank()) {
+                    Util.openCustomTabUrl(requireContext(), url)
+                }
             }
         }
     }

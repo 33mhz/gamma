@@ -21,4 +21,9 @@
         android:id="@+id/menuReport"
         android:icon="@drawable/ic_report_black_24dp"
         android:title="@string/report" />
+    <item
+        android:id="@+id/menuSource"
+        android:icon="@drawable/ic_open_in_new_black_24dp"
+        android:title="@string/created_with"
+        android:visible="false" />
 </menu>

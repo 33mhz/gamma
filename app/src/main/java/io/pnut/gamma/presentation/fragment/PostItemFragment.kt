@@ -195,6 +195,15 @@ abstract class PostItemFragment : BaseListFragment<Post, PostItemFragment.PostVi
                 menu.findItem(R.id.menuReport)?.isVisible = false
             }
             menu.findItem(R.id.menuViewRevisions)?.isVisible = post.mainPost.isRevised == true
+
+            val sourceItem = menu.findItem(R.id.menuSource)
+            val source = post.mainPost.source
+            if (source.name.isNotBlank() && source.url.isNotBlank()) {
+                sourceItem?.title = getString(R.string.created_with, source.name)
+                sourceItem?.isVisible = true
+            } else {
+                sourceItem?.isVisible = false
+            }
         }
     }
 
@@ -221,6 +230,12 @@ abstract class PostItemFragment : BaseListFragment<Post, PostItemFragment.PostVi
             R.id.menuCopyId -> {
                 AppUtil.copyToClipboard(requireContext(), post.id)
                 Toast.makeText(requireContext(), R.string.copy_id, Toast.LENGTH_SHORT).show()
+            }
+            R.id.menuSource -> {
+                val url = post.mainPost.source.url
+                if (url.isNotBlank()) {
+                    Util.openCustomTabUrl(requireContext(), url)
+                }
             }
         }
     }

@@ -368,6 +368,7 @@
     <string name="subscribers">Subscribers</string>
     <string name="subscribers_with_id">Room %1$s\'s subscribers</string>
     <string name="created_at">Created</string>
+    <string name="created_with">Created with %1$s</string>
     <string name="channel_info">Channel info</string>
     <string name="room">Room %s</string>
     <string name="subscribed">Subscribed</string>
